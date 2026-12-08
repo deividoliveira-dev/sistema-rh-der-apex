@@ -25,6 +25,7 @@ sql/
   04_carga_planilha.sql        -- carga em massa de funcionários a partir de planilha (staging + insert)
   05_ajustes_pos_apex.sql      -- número do processo, tipo LICENCA, CPF/RG/UA flexíveis e view de férias do próximo mês
   06_periodo_ferias.sql        -- período das férias (1º ao 4º)
+  07_ferias_pagamento.sql      -- coluna PAGA nas férias e view da Home com ela (botão Paga / Não paga)
 
 apex/
   estilos.css                  -- CSS do app (logo, cards, quadros e tabelas da Home, tela de login)
@@ -43,12 +44,12 @@ historico/
 
 ## Ordem de execução
 
-Rodar os scripts da pasta `sql/` **em ordem numérica** (01 a 06). O script 04 (carga da planilha) depende das tabelas criadas no 03, e o 05 e o 06 aplicam os ajustes feitos depois, durante a construção do app no APEX.
+Rodar os scripts da pasta `sql/` **em ordem numérica** (01 a 07). O script 04 (carga da planilha) depende das tabelas criadas no 03, e do 05 ao 07 vêm os ajustes feitos depois, durante a construção do app no APEX.
 
 ## Telas do app (Oracle APEX)
 
 - **Login**: fundo com imagem desfocada, logo do DER e campos claros (o CSS da imagem fica no campo Inline da página 9999)
-- **Home**: indicadores clicáveis (funcionários, férias do próximo mês, ocorrências do mês), férias do próximo mês e ocorrências do mês atual e do anterior (com as férias do mês anterior)
+- **Home**: indicadores clicáveis (funcionários, férias do próximo mês, ocorrências do mês), férias do próximo mês com um botão Paga / Não paga em cada linha (Dynamic Action que grava no banco e atualiza só a tabela) e ocorrências do mês atual e do anterior (com as férias do mês anterior)
 - **Funcionários**: lista com busca e cadastro (CPF, RG e UA aceitam qualquer formato)
 - **Histórico - Funcionário**: férias e ocorrências de um funcionário, de 12 meses antes a 12 meses depois
 - **Cargos**: grade editável

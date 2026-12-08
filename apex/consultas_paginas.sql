@@ -36,6 +36,44 @@ SELECT valor, titulo, icone, link
 SELECT INITCAP(TO_CHAR(ADD_MONTHS(SYSDATE, 1), 'FMMonth', 'NLS_DATE_LANGUAGE=PORTUGUESE')) FROM dual;
 
 --------------------------------------------------------------------------------
+-- Página 1 (Home) - região "Férias - Próximo mês" (Classic Report, Static ID ferias-60d)
+-- A coluna PAGAMENTO desenha o botão Paga (verde) / Não paga (vermelho):
+--   * ID_FERIAS e PAGA: Type = Hidden Column
+--   * PAGAMENTO: Heading "Pagamento", Security > Escape special characters = Off
+--------------------------------------------------------------------------------
+SELECT id_ferias,
+       funcionario,
+       matricula,
+       nome_cargo,
+       data_inicio,
+       data_fim,
+       dias,
+       situacao_label,
+       paga,
+       CASE paga
+         WHEN 'S' THEN '<button type="button" class="btn-paga btn-paga--sim" data-id="' || id_ferias || '">Paga</button>'
+         ELSE          '<button type="button" class="btn-paga btn-paga--nao" data-id="' || id_ferias || '">Não paga</button>'
+       END AS pagamento
+  FROM vw_ferias_proximo_mes
+
+-- Página 1 - CSS > Inline (cores do botão):
+--   .btn-paga { border: 0; border-radius: 999px; padding: 4px 14px; font-size: .8rem;
+--               font-weight: 600; color: #fff; cursor: pointer; }
+--   .btn-paga--nao { background: #C0392B; }   -- vermelho
+--   .btn-paga--sim { background: #2E8B57; }   -- verde
+--
+-- Página 1 - item P1_ID_FERIAS: Hidden, Value Protected = Off (guarda a férias clicada)
+--
+-- Página 1 - Dynamic Action "Alternar pagamento"
+--   When: Event Click, jQuery Selector .btn-paga, Event Scope Dynamic
+--   True 1 - Set Value: JavaScript Expression this.triggeringElement.dataset.id -> P1_ID_FERIAS
+--   True 2 - Execute Server-side Code (Items to Submit: P1_ID_FERIAS):
+UPDATE ferias
+   SET paga = CASE paga WHEN 'S' THEN 'N' ELSE 'S' END
+ WHERE id_ferias = :P1_ID_FERIAS;
+--   True 3 - Refresh: região "Férias - Próximo mês"
+
+--------------------------------------------------------------------------------
 -- Página 1 (Home) - região "Ocorrências" (Classic Report)
 -- Mostra as ocorrências do mês atual e do mês anterior, mais as férias (não canceladas)
 -- que tocaram o mês anterior. A janela anda sozinha: vira o mês, muda a lista.
